@@ -12,10 +12,17 @@ datasource db {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  password  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         Int      @id @default(autoincrement())
+  name       String
+  lastName   String
+  email      String   @unique
+  password   String
+  username   String   @unique
+  phone      String
+  dpi        String
+  date_birth DateTime
+  rol        String
+  status     Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
