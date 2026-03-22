@@ -10,13 +10,34 @@ export class UsersService {
 
   // agregar datos a mi base de datos
   async store(createUserDto: CreateUserDto) {
-    const { name, email, password } = createUserDto;
+    const { name, lastName, email, password, username, phone, dpi, date_birth, rol } = createUserDto;
     const hashedPassword = bcrypt.hashSync(password, 10);
+    const status = 1
+
+    const existEmail = await this.prisma.user.findUnique({
+      where: { email }
+    });
+
+    const existUsername = await this.prisma.user.findUnique({
+      where: { username }
+    });
+
+    if (existEmail || existUsername) {
+      throw new NotFoundException('User already exists');
+    }
+
     const user = await this.prisma.user.create({
       data: {
         name,
+        lastName,
         email,
-        password: hashedPassword
+        password: hashedPassword,
+        username,
+        phone,
+        dpi,
+        date_birth,
+        rol,
+        status
       }
     })
     return user;
@@ -40,8 +61,29 @@ export class UsersService {
     }
     return user;
   }
-
+  //actualizar un dato en mi base de datos
   async update(id: number, updateUserDto: UpdateUserDto) {
+    if (!id) {
+      throw new NotFoundException('ID is required');
+    }
+    const user = await this.prisma.user.findUnique({
+      where: { id }
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    const { password } = updateUserDto;
+    const data = {
+      ...updateUserDto,
+      ...(password && { password: await bcrypt.hash(password, 10) }),
+    };
+    return this.prisma.user.update({
+      where: { id },
+      data
+    });
+  }
+  //desactivar un dato en mi base de datos
+  async desactivate(id: number) {
     if (!id || isNaN(id)) {
       throw new NotFoundException('ID is required');
     }
@@ -57,7 +99,31 @@ export class UsersService {
       where: {
         id
       },
-      data: updateUserDto
+      data: {
+        status: 0
+      }
+    });
+  }
+
+  async activate(id: number) {
+    if (!id || isNaN(id)) {
+      throw new NotFoundException('ID is required');
+    }
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id
+      }
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return this.prisma.user.update({
+      where: {
+        id
+      },
+      data: {
+        status: 1
+      }
     });
   }
 
